@@ -57,7 +57,7 @@ baseTiles.on('tileload',()=>{if(film.open)terrain()})
 let frame
 function play(){
  overview(false)
- film.showModal()
+ film.show()
  terrain()
  const start=performance.now()
  let previous=-1,model
@@ -85,9 +85,10 @@ function play(){
   frame=requestAnimationFrame(render)
  }
  render(start)
- startMusic()
+
 }
 film.onclose=()=>cancelAnimationFrame(frame)
+document.addEventListener("keydown",e=>{if(e.key==="Escape")film.close()})
 document.querySelector('#skip').onclick=()=>film.close()
 document.querySelector('#replay').onclick=play
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play()
