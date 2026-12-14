@@ -1,0 +1,25 @@
+#replay{padding:6px;font:22px Georgia}
+#film{margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;background:#140f0a;color:#ffdd96;overflow:hidden}
+#film::backdrop{background:black}
+#film button{position:absolute;top:5%;border:1px solid #977542;background:#110f0ad9;font:14px C;padding:10px 14px}
+#sound{left:4%}#skip{right:4%}
+#film a{position:absolute;bottom:4px;right:8px;font:11px Arial;color:#d7cdb5}
+#stage,#shade,#world,#ground,#machine,#ground canvas{position:absolute;inset:0;margin:auto}
+#stage{perspective:950px}
+#world,#machine,.tower{transform-style:preserve-3d;width:0;height:0}
+#ground{width:4000px;height:4000px;background:repeating-radial-gradient(circle,#724e24 0 1px,#ad834c 2px 55px)}
+#ground canvas{filter:grayscale(1) sepia(1) contrast(1.6) brightness(.72);opacity:.91}
+#machine{filter:none}
+.cog{position:absolute;border-radius:50%;border:12px dashed #523415;background:repeating-conic-gradient(#a57936 0deg 3deg,#382311 4deg 6deg);box-shadow:0 0 14px 5px #2a170c}
+.cog:before{content:'';position:absolute;inset:8px;border-radius:50%;border:5px double #deb363;background:radial-gradient(circle,#312012,#755027 65%,#29180a)}
+.tower,.face,.roof{position:absolute}
+.face{background:repeating-linear-gradient(0deg,#0003 0 1px,transparent 1px 9px),linear-gradient(90deg,#795028,#e3bd72 8%,#ad7a3d 90%,#5d3819);border-block:5px ridge #be914d;overflow:hidden}
+.face:before{content:'';position:absolute;inset:10px 12%;background:radial-gradient(ellipse 3px 7px,#ffdc7f 48%,#3a1d08 55% 90%,transparent 100%) center top/14px 23px}
+.roof{background:repeating-linear-gradient(90deg,#421411,#812d1e 5px,#50221a 7px);border:2px solid #c7974c}
+#shade{background:linear-gradient(#090705 0%,transparent 30%,transparent 54%,#090603 97%),radial-gradient(ellipse,#40180005 12%,#140801ba 82%);box-shadow:inset 0 0 60px black}
+#caption{position:absolute;bottom:9%;width:100%;text-align:center;text-shadow:0 3px 9px black;font:clamp(26px,5vw,78px) C;letter-spacing:.08em}
+#caption small{display:block;font-size:clamp(10px,1.3vw,16px);letter-spacing:.32em;margin-bottom:12px}
+#caption small:before,#caption small:after{content:' ─ ◆ ─ ';color:#d19849}
+@media(max-width:420px){#replay{padding:2px;font-size:18px}#caption{letter-spacing:.02em}}
+#ground{inset:-2000px auto auto -2000px;margin:0}
+#film button:focus:not(:focus-visible){outline:none}
