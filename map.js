@@ -1,6 +1,6 @@
 const map=L.map('map',{zoomControl:false,maxZoom:19,minZoom:7})
 L.control.zoom({position:'bottomright'}).addTo(map)
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',maxZoom:19}).addTo(map)
+const baseTiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',maxZoom:19}).addTo(map)
 const places=[
 ['Birbhum Zilla School',23.9095,87.5294,'♜','Zilla School'],
 ['Suri Sree Sree Ramkrishna Vidyapith',null,null,'✧','Malipara, Suri'],

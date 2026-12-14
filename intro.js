@@ -53,7 +53,7 @@ function terrain(){
   ctx.drawImage(tile,box.x-rect.x,box.y-rect.y,box.width+1,box.height+1)
  })
 }
-map.on('tileload',()=>{if(film.open)terrain()})
+baseTiles.on('tileload',()=>{if(film.open)terrain()})
 let frame
 function play(){
  overview(false)
