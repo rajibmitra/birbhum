@@ -24,12 +24,29 @@
 <dialog id="film" aria-label="Siuri cinematic opening">
 <div id="stage"><div id="world"><div id="ground"><canvas></canvas></div><div id="machine"></div>
 <svg id="trail" width="1" height="1" style="position:absolute;overflow:visible;transform:translateZ(8px);pointer-events:none" aria-hidden="true" fill="none" stroke-linecap="round">
-<path stroke="#421f09" stroke-width="10"/>
-<path stroke="#f6cd83" stroke-dasharray="4 10" stroke-width="4"/>
-<path stroke="#ffc440" stroke-width="6" pathLength="1"/>
-<circle r="10" fill="#622218" stroke="#ffde88" stroke-width="4"/>
-<circle r="19" fill="#ffad3177"/>
-<circle r="9" fill="#fffadc" stroke="#e5841c" stroke-width="4"/>
+<defs>
+<radialGradient id="fire"><stop stop-color="#fffbb2"/><stop offset=".33" stop-color="#ff9700" stop-opacity=".86"/><stop offset="1" stop-color="#fd5400" stop-opacity="0"/></radialGradient>
+</defs>
+<g id="road" stroke-linejoin="round">
+<path stroke="#281508" stroke-width="14"/>
+<path stroke="#cc9854" stroke-width="11"/>
+<path stroke="#562a12" stroke-width="8"/>
+<path stroke="#edd598" stroke-width="3" stroke-dasharray="2 10"/>
+<path stroke="#f88817" stroke-width="8" pathLength="1"/>
+<path stroke="#fff6ac" stroke-width="4" pathLength="1"/>
+</g>
+<g id="arrival" stroke="#512507" fill="#ffe09a">
+<circle r="24" stroke-width="6" fill="#53220e"/>
+<circle r="23" fill="none" stroke="#ffcc74" stroke-width="5" stroke-dasharray="4 4"/>
+<path d="M0 -21 6 -6 21 0 6 6 0 21 -6 6 -21 0 -6 -6Z"/>
+<circle r="5" fill="#a02613"/>
+</g>
+<g id="rider">
+<circle r="50" fill="url(#fire)"/>
+<path d="M-32 0 -16 -6 -6 0 -16 6Z" fill="#ffcd68"/>
+<path d="M25 0 -14 -14 -7 0 -14 14Z" fill="#ffe093" stroke="#391b09" stroke-width="3"/>
+<path d="M18 0 -10 10 -5 0Z" fill="#943413"/>
+</g>
 </svg></div></div>
 <div id="shade"></div>
 <div id="caption"><small></small><div></div></div>
@@ -40,6 +57,7 @@
 <script src="map.js?v=3"></script>
 <div id="audioHint" role="status" hidden></div>
 <audio id="score" src="theme.mp3" preload="auto" autoplay loop></audio>
-<script src="music.js?v=10"></script>
-<script src="intro.js?v=8"></script>
+<script src="music.js?v=11"></script>
+<script src="roads.js"></script>
+<script src="intro.js?v=11"></script>
 </html>

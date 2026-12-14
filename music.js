@@ -29,3 +29,8 @@ requestSound()
 for(const type of ['pointerup','click','keydown','touchend']){
  document.addEventListener(type,requestSound,{capture:true,passive:true})
 }
+// Some mobile browsers leave play() pending while waiting for interaction.
+setTimeout(showHint,1200)
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&score.paused&&!score.muted)requestSound()
+})

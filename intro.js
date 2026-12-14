@@ -128,16 +128,44 @@ function terrain(){
 }
 baseTiles.on('tileload',()=>{if(film.open)terrain()})
 const trail=document.querySelector('#trail')
-const [outline,dashes,completed,destination,halo,traveler]=trail.children
-function plotFlight(from,to,offset,zoom,t){
- const a=from.subtract(offset).multiplyBy(zoom)
- const b=to.subtract(offset).multiplyBy(zoom)
- const d='M'+a.x+' '+a.y+' L'+b.x+' '+b.y
- for(const path of [outline,dashes,completed])path.setAttribute('d',d)
- completed.setAttribute('stroke-dasharray',t+' 1')
- destination.setAttribute('transform','translate('+b.x+' '+b.y+')')
- const pos=a.add(b.subtract(a).multiplyBy(t))
- for(const dot of [halo,traveler])dot.setAttribute('transform','translate('+pos.x+' '+pos.y+')')
+const road=document.querySelector('#road')
+const rider=document.querySelector('#rider')
+const arrival=document.querySelector('#arrival')
+const guide=road.firstElementChild
+// Round road junctions and sample the same curve for the camera and marker.
+function prepareRoad(index,from,to){
+ const center=map.getSize().divideBy(2)
+ const points=[from,...roads[index===6?5:index].map(ll=>map.latLngToContainerPoint(ll).subtract(center)),to]
+ const pts=L.LineUtil.simplify(points,1).map(pt=>pt.multiplyBy(5))
+ const pair=pt=>pt.x+' '+pt.y
+ let d='M'+pair(pts[0])
+ for(let i=1;i<pts.length-1;i++){
+  d+=' Q'+pair(pts[i])+' '+pair(pts[i].add(pts[i+1]).divideBy(2))
+ }
+ d+=' L'+pair(pts.at(-1))
+ for(const path of road.children)path.setAttribute('d',d)
+ return guide.getTotalLength()
+}
+function followRoad(length,t,zoom,to,now){
+ const sample=u=>{
+  const p=guide.getPointAtLength(length*Math.min(1,Math.max(0,u)))
+  return L.point(p.x/5,p.y/5)
+ }
+ const pos=sample(t)
+ const ahead=sample(t+.045),behind=sample(t-.045)
+ const vector=ahead.subtract(behind)
+ const heading=Math.atan2(vector.y,vector.x)*180/Math.PI
+ const offset=sample(t+.045*Math.sin(t*Math.PI))
+ const local=p=>p.subtract(offset).multiplyBy(zoom)
+ const move=p=>'translate('+p.x+' '+p.y+')'
+ road.setAttribute('transform',move(local(L.point(0,0)))+' scale('+zoom/5+')')
+ for(const path of road.querySelectorAll('[pathLength]'))path.setAttribute('stroke-dasharray',t+' 1')
+ arrival.setAttribute('transform',move(local(to))+' rotate('+now*.032+')')
+ rider.setAttribute('transform',move(local(pos))+' rotate('+heading+')')
+ rider.firstElementChild.setAttribute('r',44+7*Math.sin(now*.009))
+ const turn=sample(t+.12).add(sample(t-.12)).subtract(pos.multiplyBy(2))
+ const bank=14*Math.tanh((turn.x*vector.y-turn.y*vector.x)/(8*Math.max(1,vector.distanceTo(L.point(0,0)))))
+ return {offset,bank}
 }
 let frame
 function play(){
@@ -145,9 +173,9 @@ function play(){
  film.show()
  terrain()
  const start=performance.now()
- let previous=-1,model
+ let previous=-1,model,routeKey,length
  function render(now){
-  const time=Math.max(0,now-start)/6500%shots.length,index=Math.floor(time),p=time-index
+  const time=Math.max(0,now-start)/7800%shots.length,index=Math.floor(time),p=time-index
   const last=index===shots.length-1
   if(previous!==index){
    previous=index
@@ -159,14 +187,22 @@ function play(){
   }
   const point=shot=>map.latLngToContainerPoint([shot[2],shot[3]]).subtract(map.getSize().divideBy(2))
   const from=point(shots[index]),to=point(shots[(index+1)%shots.length])
-  const u=Math.max(0,(p-.55)/.45),travel=u*u*(3-2*u)
+  const u=Math.max(0,(p-.46)/.54),travel=u*u*(3-2*u)
   const moving=from.distanceTo(to)>0&&u>0
-  const camera=travel+.14*Math.sin(2*Math.PI*travel)
-  const offset=from.add(to.subtract(from).multiplyBy(camera))
-  const lift=Math.sin(Math.PI*travel)
-  const zoom=5-2*lift
+  const lift=moving?Math.sin(Math.PI*travel):0
+  const zoom=5-1.15*lift
+  let offset=from,bank=0
   trail.style.opacity=moving?Math.min(1,u*9,(1-u)*9):0
-  if(moving)plotFlight(from,to,offset,zoom,travel)
+  if(moving){
+   const key=[index,from.x,from.y,to.x,to.y].join(',')
+   if(routeKey!==key){
+    length=prepareRoad(index,from,to)
+    routeKey=key
+   }
+   const view=followRoad(length,travel,zoom,to,now)
+   offset=view.offset
+   bank=view.bank*lift
+  }
   if(moving&&u>.25){
    caption.firstElementChild.textContent=last?'Returning to':'Next stop'
    caption.lastElementChild.textContent=shots[(index+1)%shots.length][0]
@@ -174,7 +210,7 @@ function play(){
   canvas.style.transform='scale('+zoom+') translate('+(-offset.x)+'px,'+(-offset.y)+'px)'
   const size=Math.min(innerWidth/435,innerHeight/535,1.48)*(1-.26*lift)
   const angle=time*2*Math.PI/shots.length
-  world.style.transform='translateY(4vh) rotateX('+(53+7*Math.cos(angle*3)-21*lift)+'deg) rotateZ('+(27*Math.sin(angle*2))+'deg) scale3d('+Array(3).fill(size).join(',')+')'
+  world.style.transform='translateY(4vh) rotateX('+(53+7*Math.cos(angle*3)-21*lift)+'deg) rotateZ('+(27*Math.sin(angle*2)+bank)+'deg) scale3d('+Array(3).fill(size).join(',')+')'
   machine.style.transform='translate('+(-zoom*(offset.x-from.x))+'px,'+(-zoom*(offset.y-from.y))+'px) scale('+Math.max(.001,1-3*travel)+')'
   model.towers.forEach(({el,x,y},i)=>{
    const progress=last?1:Math.max(0,Math.min(1,(p-.018*i)*3.4))
