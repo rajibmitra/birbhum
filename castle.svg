@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 130">
+<defs>
+<radialGradient id="sky" cy="85%" r="76%"><stop stop-color="#dfb774"/><stop offset="1" stop-color="#101516" stop-opacity="0"/></radialGradient>
+<g id="spire"><path d="M-6 0V-41L-8 -44H-6L0 -69L6 -44H8L6 -41V0M0 -68V-78L13 -75L0 -73"/><path stroke="#daa455" d="M-2 -34v4m4 -4v4m-4 6v4"/></g>
+<g id="keep"><path d="M-12 0V-35H-14V-43H-10V-39H-6V-43H-2V-39H2V-43H6V-39H10V-43H14V-35H12V0"/><path stroke="#bc9158" d="M-7 -30v6m7 -6v6m7 -6v6"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0H360V130H0Z"/>
+<circle cx="213" cy="76" r="31" fill="#f4d392" opacity=".65"/>
+<path fill="#534637" d="M0 72L37 88L75 66L104 83L137 78L184 100L246 78L267 83L309 56L338 73L360 61V130H0"/>
+<path fill="#302e26" d="M0 55L34 73L56 69L81 89L121 85L170 117L251 91L293 94L333 73L360 82V130H0"/>
+<g fill="#101516">
+<use href="#spire" transform="translate(178 99) scale(1.24)"/><use href="#spire" x="161" y="101"/><use href="#spire" x="195" y="95"/><use href="#keep" x="178" y="100"/><use href="#keep" x="146" y="113"/><use href="#spire" transform="translate(134 108) scale(.68)"/><use href="#keep" x="212" y="107"/><use href="#spire" transform="translate(232 114) scale(.76)"/>
+<path d="M0 89L36 106L78 113L104 107L114 96L130 99L153 86L195 81L223 92L240 96L266 113L292 108L360 86V130H0Z"/>
+<path d="M85 42q7 0 9 5q3 -7 10 -7q-7 3 -10 10ZM109 36l6 3 7 -5 -7 7ZM70 57l6 2 6 -5 -6 7Z"/>
+</g></svg>
