@@ -37,3 +37,20 @@
 .panel{display:grid;place-items:center;box-shadow:inset 0 0 1px #22150680;color:#211908;font:bold 9px Arial;white-space:nowrap}
 .windows:after{content:'';position:absolute;inset:2px 4px;background:linear-gradient(#0000 18%,#273a40 18% 78%,#0000 78%) center/100% 23px;mask:repeating-linear-gradient(90deg,transparent 0 4px,black 4px 14px,transparent 14px 18px)}
 #audioHint{position:fixed;top:14%;left:50%;transform:translateX(-50%);z-index:2200;background:#16110bec;border:1px solid #aa8852;border-radius:22px;color:#ffe2a6;font:18px G;padding:8px 17px;white-space:nowrap;pointer-events:none}
+#atlas,#districtFilm,#seals{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#atlas,#districtFilm,#stage{visibility:hidden}
+[data-mode=geo] #atlas,[data-mode=district] #districtFilm,[data-mode=city] #stage{visibility:visible}
+#atlas{isolation:isolate;background:#6e6246}
+#atlas .leaflet-tile-pane{filter:grayscale(1) sepia(.95) contrast(1.25) brightness(.83)}
+#film #credit{left:8px;right:auto}
+#bengali{position:absolute;bottom:4.7%;width:100%;text-align:center;font:clamp(15px,2.4vh,24px) serif;color:#f5deb2}
+#seals{opacity:0;transition:opacity .4s}
+#seals span{position:absolute;transform:translate(-50%,-120%);color:#ffe198;font:clamp(10px,1.3vw,17px) C;white-space:nowrap;text-shadow:0 1px 4px #000,0 0 6px black}
+#seals span:after{content:"";position:absolute;top:115%;left:48%;width:5px;height:5px;background:#ffe795;box-shadow:0 0 10px 3px #fb9727;transform:rotate(45deg)}
+#seals span:nth-child(2),#seals span:nth-child(3){transform:translate(-105%,-50%)}
+#seals span:nth-child(2):after,#seals span:nth-child(3):after{left:103%;top:45%}
+#districtFilm{transition:filter 1s}
+.winter #districtFilm{filter:grayscale(.84) sepia(.3) hue-rotate(165deg)}
+#caption small{letter-spacing:.18em}
+@media(max-width:540px){#caption small{letter-spacing:.07em}#caption{bottom:10%}#bengali{bottom:5%;font-size:14px}}
+#districtFilm{z-index:1}#shade,#seals,#snow,#caption,#bengali{z-index:2}#film button,#film a{z-index:3}

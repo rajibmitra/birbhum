@@ -42,3 +42,8 @@ function refresh(){
 }
 map.on('zoomend',refresh)
 refresh()
+towns.slice(1).forEach(([name,bengali,lat,lon,detail],i)=>{
+ const marker=L.marker([lat,lon],{title:name,icon:icon('✧',name,i===0||i===4||i===5)})
+ marker.bindPopup('<strong>'+name+' · '+bengali+'</strong><br>'+detail)
+ marker.addTo(map)
+})

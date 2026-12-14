@@ -167,15 +167,123 @@ function followRoad(length,t,zoom,to,now){
  const bank=14*Math.tanh((turn.x*vector.y-turn.y*vector.x)/(8*Math.max(1,vector.distanceTo(L.point(0,0)))))
  return {offset,bank}
 }
+const geo=document.querySelector('#atlas'),cinema=document.querySelector('#districtFilm')
+const scriptLabel=document.querySelector('#bengali'),seals=document.querySelector('#seals')
+const stages=[
+ [0,'The World','পৃথিবী',[24,42],1],
+ [1.5,'Asia','এশিয়া',[32,93],3],
+ [3.8,'India','ভারত',[22,79],5],
+ [6.4,'West Bengal','পশ্চিমবঙ্গ',[24.4,87.95],7],
+ [9,'Birbhum','বীরভূম',[24.05,87.55],9],
+ [11.4,'Siuri','সিউড়ি',[23.9081,87.5277],13]
+]
+let atlas,geoStep=-1,renderDistrict,mode
+const badges=towns.map(([name])=>{
+ const tag=document.createElement('span')
+ tag.textContent=name;seals.append(tag)
+ return tag
+})
+function setMode(next){
+ if(mode===next)return
+ mode=next
+ cinema.style.visibility=cinema.style.opacity=""
+ film.dataset.mode=mode
+ film.classList.remove('winter')
+ seals.style.opacity=0
+ caption.style.opacity=scriptLabel.style.opacity=1
+}
+function title(name,sub,bn){
+ if(caption.lastElementChild.textContent!==name)caption.lastElementChild.textContent=name
+ if(caption.firstElementChild.textContent!==sub)caption.firstElementChild.textContent=sub
+ if(scriptLabel.textContent!==bn)scriptLabel.textContent=bn
+}
+function initAtlas(){
+ atlas=L.map(geo,{attributionControl:false,zoomControl:false,dragging:false,keyboard:false,
+  touchZoom:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,zoomSnap:0})
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:16,keepBuffer:1}).addTo(atlas)
+ L.circleMarker([23.9081,87.5277],{radius:6,color:'#ffde79',weight:3,fillColor:'#952412',fillOpacity:1}).addTo(atlas)
+}
+function districtScene(t){
+ if(t<14){
+  setMode('geo')
+  if(!atlas)initAtlas()
+  if(renderDistrict&&t<4){
+   cinema.style.visibility='visible'
+   cinema.style.opacity=Math.min(1,(4-t)*1.8)
+   renderDistrict(t-4)
+  }else{
+   cinema.style.visibility=''
+   cinema.style.opacity=''
+  }
+  const k=stages.findLastIndex(step=>step[0]<=t)
+  if(geoStep!==k){
+   geoStep=k
+   const [,name,bn,ll,z]=stages[k]
+   const level=z-(innerWidth<550&&k>0?.6:0)
+   if(!k){
+    atlas.invalidateSize()
+    atlas.setView(ll,level,{animate:false})
+   }else atlas.flyTo(ll,level,{duration:2.14,easeLinearity:.5})
+   title(name,k===5?'The district capital':'Journey to Siuri',bn)
+  }
+  return
+ }
+ const local=t-38.5
+ if(!renderDistrict){
+  setMode('geo')
+  const k=[0,6,12,18,24,36,48,54].findLastIndex(x=>x<=local)
+  if(geoStep!==k+10){
+   geoStep=k+10
+   const [name,bn,lat,lon,sub]=towns[k%7]
+   atlas.flyTo(k===7?[24.06,87.56]:[lat,lon],k===7?9:14,{duration:2.6})
+   title(k===7?'Birbhum':name,k===7?'Land of red soil':sub,k===7?'বীরভূম':bn)
+  }
+  if(local>58)title('Winter is Coming','Birbhum','বীরভূম')
+  film.classList.toggle('winter',local>56)
+  return
+ }
+ setMode('district')
+ const {index,finale,elapsed,labels}=renderDistrict(local)
+ const [name,bn,,,sub]=towns[index]
+ if(!finale)title(name,sub,bn)
+ else{
+  title(elapsed<4.6?'Birbhum':'Winter is Coming',elapsed<4.6?'Land of red soil':'Birbhum','বীরভূম')
+  seals.style.opacity=Math.max(0,Math.min(1,elapsed-3.15))
+  labels.forEach(({x,y},i)=>{
+   const tag=badges[i]
+   tag.style.left=(x+1)*50+'%'
+   tag.style.top=(1-y)*50+'%'
+  })
+ }
+ film.classList.toggle('winter',finale&&elapsed>3)
+}
+cinema.addEventListener('webglcontextlost',()=>{renderDistrict=null;geoStep=-1})
+import('./district.js').then(({makeDistrict})=>{
+ renderDistrict=makeDistrict(cinema)
+}).catch(err=>console.warn('Using geographic tour',err))
+
 let frame
 function play(){
  overview(false)
  film.show()
  terrain()
  const start=performance.now()
+ let lastTime=-1
+ geoStep=-1
+ if(!score.paused&&score.currentTime>1)score.currentTime=0
  let previous=-1,model,routeKey,length
  function render(now){
-  const time=Math.max(0,now-start)/7800%shots.length,index=Math.floor(time),p=time-index
+  const seconds=Math.max(0,now-start)/1000%100.44
+  if(seconds<lastTime){previous=-1;geoStep=-1}
+  lastTime=seconds
+  if(seconds<14||seconds>=38.5){
+   districtScene(seconds)
+   frame=requestAnimationFrame(render)
+   return
+  }
+  setMode('city')
+  const time=(seconds-14)/4.25,index=Math.floor(time),p=time-index
+  scriptLabel.textContent=['সিউড়ি রেলওয়ে স্টেশন','সিউড়ি বাসস্ট্যান্ড','বীরভূম জিলা স্কুল','সিউড়ি সদর হাসপাতাল','বীরভূম ইনস্টিটিউট অফ ইঞ্জিনিয়ারিং অ্যান্ড টেকনোলজি','তিলপাড়া ব্যারেজ'][index]
   const last=index===shots.length-1
   if(previous!==index){
    previous=index
@@ -192,6 +300,7 @@ function play(){
   const lift=moving?Math.sin(Math.PI*travel):0
   const zoom=5-1.15*lift
   let offset=from,bank=0
+  scriptLabel.style.opacity=moving?0:1
   trail.style.opacity=moving?Math.min(1,u*9,(1-u)*9):0
   if(moving){
    const key=[index,from.x,from.y,to.x,to.y].join(',')
@@ -223,7 +332,7 @@ function play(){
  render(start)
 
 }
-film.onclose=()=>cancelAnimationFrame(frame)
+film.onclose=()=>{cancelAnimationFrame(frame);atlas?.stop()}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")film.close()})
 document.querySelector('#skip').onclick=()=>film.close()
 document.querySelector('#replay').onclick=play
