@@ -10,7 +10,7 @@
 <svg viewBox="0 0 48 54" width="44" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5Q14 7 24 2Q34 7 44 5V25Q44 38 24 51Q4 38 4 25Z"/><path fill="currentColor" d="M11 15L19 22L24 11L29 22L37 15L33 28H15Z"/><path d="M15 32H33M21 37L24 40L27 37"/></svg>
 <h1>Birbhum</h1><button id="replay" aria-label="Replay opening" title="Replay opening">↻</button>
 <nav><button id="city">Siuri</button><button id="district">Birbhum</button></nav>
-<button id="music" aria-pressed="false"><span>♬</span> <b>Music </b><i>↗</i></button>
+<button id="music" aria-pressed="false"><span>♬</span> <b>Music </b><i>Off</i></button>
 </header>
 <main>
 <aside>
@@ -25,11 +25,12 @@
 <div id="stage"><div id="world"><div id="ground"><canvas></canvas></div><div id="machine"></div></div></div>
 <div id="shade"></div>
 <div id="caption"><small></small><div></div></div>
-<div id="snow"></div><button id="sound">♫ Music ↗</button><button id="skip">Explore map ›</button>
+<div id="snow"></div><button id="sound">♫ Play music</button><button id="skip">Explore map ›</button>
 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
 </dialog>
 <script src="vendor/leaflet.js"></script>
 <script src="map.js?v=3"></script>
-<script src="music.js?v=6"></script>
+<audio id="score" src="theme.mp3" preload="auto" loop></audio>
+<script src="music.js?v=7"></script>
 <script src="intro.js?v=6"></script>
 </html>
