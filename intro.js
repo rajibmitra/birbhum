@@ -127,6 +127,18 @@ function terrain(){
  })
 }
 baseTiles.on('tileload',()=>{if(film.open)terrain()})
+const trail=document.querySelector('#trail')
+const [outline,dashes,completed,destination,halo,traveler]=trail.children
+function plotFlight(from,to,offset,zoom,t){
+ const a=from.subtract(offset).multiplyBy(zoom)
+ const b=to.subtract(offset).multiplyBy(zoom)
+ const d='M'+a.x+' '+a.y+' L'+b.x+' '+b.y
+ for(const path of [outline,dashes,completed])path.setAttribute('d',d)
+ completed.setAttribute('stroke-dasharray',t+' 1')
+ destination.setAttribute('transform','translate('+b.x+' '+b.y+')')
+ const pos=a.add(b.subtract(a).multiplyBy(t))
+ for(const dot of [halo,traveler])dot.setAttribute('transform','translate('+pos.x+' '+pos.y+')')
+}
 let frame
 function play(){
  overview(false)
@@ -135,7 +147,7 @@ function play(){
  const start=performance.now()
  let previous=-1,model
  function render(now){
-  const time=Math.max(0,now-start)/5300%shots.length,index=Math.floor(time),p=time-index
+  const time=Math.max(0,now-start)/6500%shots.length,index=Math.floor(time),p=time-index
   const last=index===shots.length-1
   if(previous!==index){
    previous=index
@@ -148,19 +160,28 @@ function play(){
   const point=shot=>map.latLngToContainerPoint([shot[2],shot[3]]).subtract(map.getSize().divideBy(2))
   const from=point(shots[index]),to=point(shots[(index+1)%shots.length])
   const u=Math.max(0,(p-.55)/.45),travel=u*u*(3-2*u)
-  const offset=from.add(to.subtract(from).multiplyBy(travel))
+  const moving=from.distanceTo(to)>0&&u>0
+  const camera=travel+.14*Math.sin(2*Math.PI*travel)
+  const offset=from.add(to.subtract(from).multiplyBy(camera))
   const lift=Math.sin(Math.PI*travel)
-  canvas.style.transform='scale('+(5-2*lift)+') translate('+(-offset.x)+'px,'+(-offset.y)+'px)'
+  const zoom=5-2*lift
+  trail.style.opacity=moving?Math.min(1,u*9,(1-u)*9):0
+  if(moving)plotFlight(from,to,offset,zoom,travel)
+  if(moving&&u>.25){
+   caption.firstElementChild.textContent=last?'Returning to':'Next stop'
+   caption.lastElementChild.textContent=shots[(index+1)%shots.length][0]
+  }
+  canvas.style.transform='scale('+zoom+') translate('+(-offset.x)+'px,'+(-offset.y)+'px)'
   const size=Math.min(innerWidth/435,innerHeight/535,1.48)*(1-.26*lift)
   const angle=time*2*Math.PI/shots.length
   world.style.transform='translateY(4vh) rotateX('+(53+7*Math.cos(angle*3)-21*lift)+'deg) rotateZ('+(27*Math.sin(angle*2))+'deg) scale3d('+Array(3).fill(size).join(',')+')'
-  machine.style.transform='translate('+(-5*(offset.x-from.x))+'px,'+(-5*(offset.y-from.y))+'px) scale('+Math.max(.001,1-travel)+')'
+  machine.style.transform='translate('+(-zoom*(offset.x-from.x))+'px,'+(-zoom*(offset.y-from.y))+'px) scale('+Math.max(.001,1-3*travel)+')'
   model.towers.forEach(({el,x,y},i)=>{
    const progress=last?1:Math.max(0,Math.min(1,(p-.018*i)*3.4))
    el.style.transform='translate3d('+x+'px,'+y+'px,4px) scaleZ('+(.01+.99*(1-(1-progress)**3))+')'
   })
   model.cogs.forEach((el,i)=>el.style.rotate=(time*(i?-165:60))+'deg')
-  caption.style.opacity=Math.min(1,p*6,(1-p)*5)
+  caption.style.opacity=Math.min(1,p*6,(1-p)*7,moving?Math.abs(u-.25)*8:1)
   frame=requestAnimationFrame(render)
  }
  render(start)

@@ -1,35 +1,23 @@
 const score=document.querySelector('#score')
-const music=document.querySelector('#music')
-const sound=document.querySelector('#sound')
-
-function syncMusic(){
- const active=!score.paused&&!score.error
- for(const button of [music,sound]){
-  button.setAttribute('aria-pressed',String(active))
-  button.title=active?'Pause music':'Play music'
- }
- music.querySelector('i').textContent=active?'On':'Off'
- sound.textContent=active?'♫ Pause music':'♫ Play music'
- if(score.error){
-  sound.textContent='♫ Retry music'
-  music.querySelector('i').textContent='Retry'
+const soundControls=document.querySelectorAll('#music,#sound')
+function syncSound(){
+ for(const control of soundControls){
+  control.style.display=score.paused?'none':'flex'
+  control.textContent=score.muted?'♫ Unmute':'♫ Mute'
  }
 }
-
-async function playMusic(){
- if(score.error)score.load()
- try{
-  await score.play()
- }catch{
-  // First-time visitors may need to start audio with a tap.
-  syncMusic()
- }
+for(const control of soundControls){
+ control.onclick=()=>{score.muted=!score.muted}
 }
+for(const event of ['playing','pause','volumechange'])score.addEventListener(event,syncSound)
 
-for(const event of ['playing','pause','error'])score.addEventListener(event,syncMusic)
-music.onclick=sound.onclick=()=>{
- if(score.paused||score.error)playMusic()
- else score.pause()
+function requestSound(){
+ if(score.paused&&!score.muted)score.play().catch(syncSound)
 }
-syncMusic()
-playMusic()
+score.currentTime=0
+score.muted=false
+requestSound()
+// A trusted gesture can unlock audio when the initial request is blocked.
+for(const type of ['click','keydown','touchend']){
+ document.addEventListener(type,requestSound,{capture:true,passive:true})
+}
