@@ -33,3 +33,6 @@
 .winter #stage{filter:grayscale(1) sepia(.4) hue-rotate(155deg)}
 .winter #caption{color:#ecf7ff}
 @media(max-width:440px){#film button{font-size:12px;padding:9px}#caption small{letter-spacing:.16em}}
+.solid,.panel{position:absolute;transform-style:preserve-3d}
+.panel{display:grid;place-items:center;box-shadow:inset 0 0 1px #22150680;color:#211908;font:bold 9px Arial;white-space:nowrap}
+.windows:after{content:'';position:absolute;inset:2px 4px;background:linear-gradient(#0000 18%,#273a40 18% 78%,#0000 78%) center/100% 23px;mask:repeating-linear-gradient(90deg,transparent 0 4px,black 4px 14px,transparent 14px 18px)}

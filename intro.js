@@ -22,35 +22,97 @@ function part(parent,cls,width,height,transform){
 }
 function build(index){
  machine.replaceChildren()
- const cogs=[[0,0,300],[-150,80,110],[140,-85,95]].map(([x,y,d])=>{
-  const el=part(machine,'cog',d,d,'translate3d('+x+'px,'+y+'px,1px)')
-  return el
- })
+ const cogs=[[0,0,324],[-156,74,84],[146,-90,80]].map(([x,y,d])=>
+  part(machine,'cog',d,d,'translate3d('+x+'px,'+y+'px,1px)'))
  const towers=[]
- function tower(x,y,w,h,steep){
+ function group(x,y){
   const el=part(machine,'tower',0,0,'')
   towers.push({el,x,y})
-  const pitch=steep?65:26
-  const rise=w/2*Math.tan(pitch*Math.PI/180)
-  for(let i=0;i<4;i++){
-   const rot='rotateZ('+90*i+'deg) '
-   const wall=part(el,'face',w,h,rot+'translate3d(0,'+(-w/2)+'px,'+h/2+'px) rotateX(90deg)')
-   const roof=part(el,'roof',w+5,Math.hypot(w/2,rise)+2,rot+'translate3d(0,'+(-w/4)+'px,'+(h+rise/2)+'px) rotateX('+pitch+'deg)')
-   roof.style.clipPath='polygon(0 0,100% 0,50% 100%)'
-   wall.style.filter=roof.style.filter='brightness('+[.6,.78,1.15,.92][i]+')'
-  }
+  return el
  }
- if(index===4){
-  for(let x=-120;x<=120;x+=30)tower(x,0,28,x%60===0?51:24,false)
- }else if(index===7||index===6){
-  for(let x=-90;x<=90;x+=45)tower(x,0,45,x===0?(index===7?101:66):34,x===0)
-  for(let x=-75;x<=75;x+=30)tower(x,46,28,18,false)
- }else if(index===3||index===0){
-  for(let i=-2;i<=2;i++) tower(i*46,0,46, i===0?96:index===3?69:44,i===0)
-  for(const x of [-92,92])tower(x,46,46,index===3?57:38,false)
+ const cream='#e8d7af',blue='#3986ae',white='#efeada',dark='#29373c'
+ function box(parent,x,y,z,w,d,h,color,front='',top=color){
+  const unit=part(parent,'solid',0,0,'translate3d('+x+'px,'+y+'px,'+z+'px)')
+  function panel(a,b,transform,paint,brightness){
+   const face=part(unit,'panel',a,b,transform)
+   face.style.background=paint
+   face.style.filter='brightness('+brightness+')'
+   return face
+  }
+  panel(w,d,'translateZ('+h+'px)',top,1.12)
+  for(const side of [-1,1]){
+   panel(d,h,'translate3d('+side*w/2+'px,0,'+h/2+'px) rotateZ(90deg) rotateX(-90deg)',color,side===1?.66:.83)
+  }
+  const facade=panel(w,h,'translate3d(0,'+d/2+'px,'+h/2+'px) rotateX(-90deg)',color,1)
+  if(front==='windows')facade.classList.add('windows')
+  else if(front)facade.textContent=front
+  return facade
+ }
+ const base=group(0,0)
+ box(base,0,0,0,254,137,4,'#826344','','#ad946b')
+ if(index===7){
+  for(const y of [28,54]){
+   box(base,0,y,5,248,20,1,dark,'','repeating-linear-gradient(90deg,#594536 0 3px,#938474 3px 9px)')
+   for(const dy of [-6,6])box(base,0,y+dy,6,249,2,2,'#b0ac9c')
+  }
+  const station=group(0,-23)
+  box(station,0,0,4,228,73,8,cream)
+  box(station,0,-19,12,213,30,42,cream,'windows')
+  for(let x=-100;x<=100;x+=40)box(station,x,26,12,4,4,43,blue)
+  const stripe='repeating-linear-gradient(90deg,#2984b4 0 17px,#eee 17px 34px)'
+  box(station,0,0,54,236,74,15,stripe,'',stripe)
+  box(station,38,38,54,47,2,15,'#ffd64b','SIURI')
+  box(station,-50,38,54,47,2,15,'#ffd64b','সিউড়ি')
+ }else if(index===6){
+  box(base,0,-51,4,240,31,39,'#b88664','windows')
+  for(let i=0;i<6;i++){
+   const bus=group(-97+i*39,10+(i%2)*14)
+   const color=['#ba422f','#327485','#a13532','#529997','#ba5224','#18497d'][i]
+   for(const x of [-12,12])for(const y of [-20,20])box(bus,x,y,4,4,10,9,'#231c17')
+   box(bus,0,0,10,26,64,10,color)
+   box(bus,0,0,20,26,64,12,dark,'',dark)
+   box(bus,0,0,32,27,65,4,color,'','#bbbbab')
+   box(bus,0,0,36,18,44,2,'#857865')
+   for(const x of [-9,9])box(bus,x,32,12,4,1,3,'#ffeaaa')
+  }
+ }else if(index===4){
+  box(base,0,0,4,255,142,2,'#4c8992','','repeating-linear-gradient(165deg,#386675,#76a5a8 5px,#426c70 9px)')
+  for(let i=-4;i<=4;i++){
+   const pier=group(i*29,0)
+   box(pier,0,0,6,8,53,34,'#9b9180')
+   box(pier,0,0,40,29,37,6,'#afa492','','#635d54')
+   if(i<4)box(pier,14,4,9,21,6,28,'#465154')
+   for(const y of [-17,17]){
+    box(pier,0,y,46,3,3,9,cream)
+    box(pier,0,y,55,30,2,2,cream)
+   }
+  }
  }else{
-  tower(0,0,70,135,true)
-  for(let i=0;i<8;i++)tower(82*Math.cos(i*Math.PI/4),82*Math.sin(i*Math.PI/4),38,i%2?92:54,i%2)
+  const hospital=index===5,school=index===0
+  const height=hospital?144:school?48:76
+  const paint=school?white:cream
+  const trim=hospital||school?blue:'#bf8538'
+  const building=group(0,-23)
+  box(building,0,0,4,224,58,height,paint,'windows')
+  box(building,0,0,height+4,228,61,4,trim,'','#bcb49c')
+  if(hospital){
+   for(let x=-56;x<=56;x+=28)box(building,x,30,7,6,3,height-5,blue)
+  }else if(school){
+   box(building,0,30,27,226,3,4,blue)
+   box(building,0,31,41,107,3,12,white,'বীরভূম জিলা স্কুল')
+  }else{
+   for(const x of [-53,53]){
+    const tower=group(x,6)
+    box(tower,0,0,4,28,32,99,'#e1b964','windows')
+    box(tower,0,0,103,31,35,4,trim)
+   }
+   box(building,0,30,4,65,3,69,'#346478','windows')
+   box(building,0,34,65,64,3,15,cream,'B I E T')
+  }
+  const porch=group(0,26)
+  for(const x of [-30,30])box(porch,x,12,4,4,4,21,paint)
+  box(porch,0,0,25,76,37,4,trim)
+  box(porch,0,0,4,40,27,3,'#c1b7a2')
  }
  return {cogs,towers}
 }
