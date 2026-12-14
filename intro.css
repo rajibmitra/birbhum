@@ -24,17 +24,12 @@
 #ground{inset:-2000px auto auto -2000px;margin:0}
 #film button:focus:not(:focus-visible){outline:none}
 #film{position:fixed;inset:0;z-index:2000}
-#dock{position:fixed;z-index:2100;left:12px;top:88px;background:#15120e;border:1px solid #977542;width:254px;font:14px G}
-#dock #player{display:block;width:100%;height:200px;border:0;background:#16120f}
-#dock>div:last-child{display:flex;align-items:center;justify-content:space-between;padding:4px}
-#dock a{color:#ecd499}
-#hide{font-size:20px}
-#film[open]~#dock{top:12px}
-#film:not([open])~#dock{left:auto;right:10px}
-@media(max-width:760px){
- #dock{width:202px;top:64px;font-size:12px}
- #dock button{padding:3px}
- #film #skip{right:8px;top:12px;padding:8px}
- #stage{transform:translateY(7vh)}
- #caption{bottom:5%}
-}
+#snow{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1s}
+#snow span{position:absolute;top:-10px;width:4px;height:4px;background:white;border-radius:50%;box-shadow:0 0 6px #fff;animation:fall linear infinite;animation-play-state:paused}
+@keyframes fall{to{transform:translate(-9vw,105vh)}}
+.winter #snow{opacity:.85}
+.winter #snow span{animation-play-state:running}
+#stage{transition:filter 1.5s}
+.winter #stage{filter:grayscale(1) sepia(.4) hue-rotate(155deg)}
+.winter #caption{color:#ecf7ff}
+@media(max-width:440px){#film button{font-size:12px;padding:9px}#caption small{letter-spacing:.16em}}
